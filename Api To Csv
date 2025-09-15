@@ -1,0 +1,31 @@
+from os import preadv
+import  requests
+import  pandas as pd
+try:
+    response = requests.get("https://randomuser.me/api/")
+    if response.status_code==200:
+        data=response.json()
+        users=data['results']
+        print(users)
+    processed_data=[]
+    for item in users:
+        processed_data.append(
+            {
+                "FirstName":item['name']['title'],
+                "LastName":item['name']['last'],
+                "city":item['location']['city'],
+                "gender":item['gender']
+            }
+        )
+    df=pd.DataFrame(processed_data)
+    df.to_csv("users.csv",index=False)
+
+except requests.exceptions.Timeout:
+    print('Request Time Out')
+
+except requests.exceptions.HTTPError as e:
+    print(f" HTTP Error :{e}")
+
+except requests.exceptions.RequestException as e:
+    print(f"other Error ,{e}")
+
